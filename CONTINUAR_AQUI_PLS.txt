@@ -1,0 +1,12 @@
+Estado actual:
+- FASE 4 completada por Claude: añadió inputs/helper para PDH/PDL Mitigation Labels.
+- No hubo compilación real todavía en TradingView.
+- NO avanzar a FASE 5.
+- Próximo paso: FASE 4B — validar compilación de inputs en TradingView.
+- No tocar EQH/EQL.
+- No tocar FVG/IFVG.
+- No tocar Killzones.
+- No tocar señales.
+- No ocultar labPDH/labPDL todavía.
+- FASE 5 solo debe crear labels mitigados.
+- FASE 6 será ocultar texto normal PDH/PDL.
