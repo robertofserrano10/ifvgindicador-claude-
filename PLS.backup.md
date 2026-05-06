@@ -1,5 +1,5 @@
-﻿//@version=6
-indicator("PLS 2.0", overlay=true, max_lines_count=500, max_boxes_count=500, max_labels_count=500)
+//@version=6
+indicator("Pure Liquidity System (PLS) (Robert-PR-) ", overlay=true, max_lines_count=500, max_boxes_count=500, max_labels_count=500)
 
 // =========================
 // 0) GLOBAL HELPERS
