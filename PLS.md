@@ -81,10 +81,7 @@ pdhMitStyleOpt   = input.string("Down", "PDH Label Style", options=["Down","Up",
 pdlMitStyleOpt   = input.string("Up",   "PDL Label Style", options=["Down","Up","Left","Right"], group=grpPDMit, tooltip="Arrow style for the PDL mitigation label.")
 
 f_pdMitStyle(s) =>
-    s=="Down"  ? label.style_label_down  :
-    s=="Up"    ? label.style_label_up    :
-    s=="Left"  ? label.style_label_left  :
-    label.style_label_right
+    s == "Down" ? label.style_label_down : s == "Up" ? label.style_label_up : s == "Left" ? label.style_label_left : label.style_label_right
 
 // Effective flags
 bool eff_useCustomDay = useCustomDay and qp_day
