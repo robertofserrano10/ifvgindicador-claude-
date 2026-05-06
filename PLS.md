@@ -1,4 +1,4 @@
-﻿//@version=6
+//@version=6
 indicator("Pure Liquidity System (PLS) (Robert-PR-) ", overlay=true, max_lines_count=500, max_boxes_count=500, max_labels_count=500)
 
 // =========================
@@ -24,7 +24,7 @@ var color colorNone = color.new(color.white, 100)
 // ===== QUICK PANEL (Master Toggles) =====
 grpQP = "Quick Panel"
 // Day range & PD labels
-qp_day        = input.bool(false, "Show: Custom Day Range", group=grpQP, tooltip="Master switch for the 6pm→6pm day box, midline, and PDH/PDL helpers.")
+qp_day        = input.bool(false, "Show: Custom Day Range", group=grpQP, tooltip="Master switch for the 6pm?6pm day box, midline, and PDH/PDL helpers.")
 qp_pd_labels  = input.bool(false, "Show: PDH/PDL Labels",   group=grpQP, tooltip="Show only the text tags (PDH/PDL). Lines are controlled by PDH/PDL Rays.")
 qp_pdrays     = input.bool(false, "Show: PDH/PDL Rays",     group=grpQP, tooltip="Show the prior day's high/low horizontal rays.")
 // Killzones
@@ -40,8 +40,8 @@ qp_fvg_ce     = input.bool(false, "FVG: CE Midline",        group=grpQP, tooltip
 // NY Markers (added)
 qp_nymarkers  = input.bool(false, "Show: NY Markers (09:30 & 11:00 ET)", group=grpQP, tooltip="Master switch for two vertical lines at 09:30 and 11:00 ET.")
 // Checklist & Timer
-qp_checklist    = input.bool(false, "Show: Checklist",          group=grpQP, tooltip="Toggle the 20‑row on‑chart checklist.")
-qp_timer        = input.bool(false, "Show: Timer",              group=grpQP, tooltip="Toggle the bar‑close countdown timer panel.")
+qp_checklist    = input.bool(false, "Show: Checklist",          group=grpQP, tooltip="Toggle the 20-row on-chart checklist.")
+qp_timer        = input.bool(false, "Show: Timer",              group=grpQP, tooltip="Toggle the bar-close countdown timer panel.")
 // Sweep Engine
 qp_sweep        = input.bool(true,  "Show: Sweep Engine",       group=grpQP, tooltip="Master switch for Sweep Engine detection and labels.")
 qp_sweep_labels = input.bool(true,  "Show: Sweep Labels",       group=grpQP, tooltip="Show debug labels on the bar where a level is swept.")
@@ -54,18 +54,18 @@ qp_ifvg         = input.bool(true,  "Show: IFVG",               group=grpQP, too
 grpDay = "Custom Day (6pm->6pm)"
 useCustomDay = input.bool(true, "Enable", group=grpDay)
 dayAnchorHour = input.int(18, "Day Anchor Hour (start)", minval=0, maxval=23, group=grpDay)
-rangeBoxCol = input.color(color.new(color.blue, 85), "Today Range Fill", group=grpDay, tooltip="Fill color of today's 6pm→6pm range box.")
+rangeBoxCol = input.color(color.new(color.blue, 85), "Today Range Fill", group=grpDay, tooltip="Fill color of today's 6pm?6pm range box.")
 rangeMidCol = input.color(color.new(color.white, 0), "50% Midline", group=grpDay, tooltip="Color of the day's 50% line.")
 rangeMidW   = input.int(2, "Midline Width", minval=1, maxval=5, group=grpDay, tooltip="Line width for the 50% midline.")
-pdhCol = input.color(color.new(color.lime, 0), "PDH Color", group=grpDay, tooltip="Color for prior‑day high ray.")
-pdlCol = input.color(color.new(color.red, 0),  "PDL Color", group=grpDay, tooltip="Color for prior‑day low ray.")
+pdhCol = input.color(color.new(color.lime, 0), "PDH Color", group=grpDay, tooltip="Color for prior-day high ray.")
+pdlCol = input.color(color.new(color.red, 0),  "PDL Color", group=grpDay, tooltip="Color for prior-day low ray.")
 pdWidth= input.int(1, "PD Ray Width", minval=1, maxval=4, group=grpDay, tooltip="Line width for PDH/PDL rays.")
 pdStyle= get_line_type(input.string("Dotted", "PD Ray Style", options=["Solid","Dashed","Dotted"], group=grpDay, tooltip="Line style for PDH/PDL rays."))
 pdMinGapBars = input.int(5, "Min Bars Between PD redraws", minval=0, maxval=500, group=grpDay)
 // PDH/PDL label controls
-showPDLabels   = input.bool(true,  "Show PDH/PDL Text", group=grpDay, tooltip="Show small PDH/PDL text tags at the prior‑day levels.")
-pdhText        = input.string("PDH", "PDH Text", group=grpDay, tooltip="Custom text for prior‑day high label.")
-pdlText        = input.string("PDL", "PDL Text", group=grpDay, tooltip="Custom text for prior‑day low label.")
+showPDLabels   = input.bool(true,  "Show PDH/PDL Text", group=grpDay, tooltip="Show small PDH/PDL text tags at the prior-day levels.")
+pdhText        = input.string("PDH", "PDH Text", group=grpDay, tooltip="Custom text for prior-day high label.")
+pdlText        = input.string("PDL", "PDL Text", group=grpDay, tooltip="Custom text for prior-day low label.")
 pdLabSide      = input.string("Right", "Label Side", options=["Left","Right"], group=grpDay, tooltip="Which side of the chart the label hugs when updating.")
 pdLabTextCol   = input.color(color.white, "Label Text Color", group=grpDay, tooltip="Text color for PDH/PDL labels.")
 pdLabBgCol     = input.color(color.new(color.black, 100), "Label Background", group=grpDay, tooltip="Background color for PDH/PDL labels (set 100% transparent to hide background).")
@@ -248,7 +248,7 @@ else if not qp_pd_labels and not na(pdlLab)
     label.delete(pdlLab)
     pdlLab := na
 
-// ===== 2) ICT Killzones — 1:1 core from ICTKillzones & Pivots [TFO] =====
+// ===== 2) ICT Killzones � 1:1 core from ICTKillzones & Pivots [TFO] =====
 // Helper from source
 get_size(x) =>
     result = switch x
@@ -314,7 +314,12 @@ label_price         = input.bool(false, "Display Price", inline = "LB", group = 
 label_right         = input.bool(false, "Right Side", inline = "LB", group = g_LABELS, tooltip="Pin pivot labels to the right edge until reached.")
 ext_pivots          = input.string("Until Mitigated", "Extend Pivots...", options = ['Until Mitigated', 'Past Mitigation'], group = g_LABELS, tooltip="Whether pivot lines stop at mitigation or continue past it.")
 ext_which           = input.string("Most Recent", "...From Which Sessions", options = ['Most Recent', 'All'], group = g_LABELS, tooltip="Extend pivots from the latest session only or from all sessions.")
-
+// --- Killzone taken label controls
+kz_taken_enable     = input.bool(true, "Show Taken State", inline = "KT", group = g_LABELS, tooltip="When a Killzone high/low is taken, update the existing pivot label with a TAKEN suffix.")
+kz_taken_suffix     = input.string("TAKEN", "Taken Suffix", group = g_LABELS, tooltip="Text appended to the original Killzone pivot label after mitigation, e.g. AS.H TAKEN.")
+kz_taken_text_col   = input.color(color.white, "Taken Text", inline = "KTC", group = g_LABELS)
+kz_taken_bg_col     = input.color(color.new(color.black, 0), "Taken BG", inline = "KTC", group = g_LABELS)
+kz_taken_size       = get_size(input.string('Normal', "Taken Size", options = ['Auto', 'Tiny', 'Small', 'Normal', 'Large', 'Huge'], group = g_LABELS))
 ash_str             = input.string("AS.H", "Killzone 1 Labels", inline = "L_AS", group = g_LABELS)
 asl_str             = input.string("AS.L", "", inline = "L_AS", group = g_LABELS)
 
@@ -384,6 +389,9 @@ update_price_string(label L, float P) =>
     pre = str.substring(S, 0, str.pos(S, " "))
     str.trim(pre)
     label.set_text(L, str.format("{0} ({1})", pre, P))
+kz_base_label_text(string S) =>
+    _pos = str.pos(S, " ")
+    na(_pos) ? S : str.substring(S, 0, _pos)
 
 // --- Pruning & adjustments (exact logic)
 del_kz(kz k) =>
@@ -445,8 +453,16 @@ adjust_out_kz(kz kz, bool t) =>
                     if use_alerts and i == 0
                         alert("Broke "+kz._title+" High", alert.freq_once_per_bar)
                     kz._hi_valid.set(i, false)
-                    if eff_show_labels and label_right
-                        label.set_style(kz._hi_label.get(0), label.style_label_down)
+                    if eff_show_labels and kz._hi_label.size() > i
+                        _hiLab = kz._hi_label.get(i)
+                        if kz_taken_enable
+                            _hiBase = kz_base_label_text(label.get_text(_hiLab))
+                            label.set_text(_hiLab, str.format("{0} {1}", _hiBase, kz_taken_suffix))
+                            label.set_textcolor(_hiLab, kz_taken_text_col)
+                            label.set_color(_hiLab, kz_taken_bg_col)
+                            label.set_size(_hiLab, kz_taken_size)
+                        if label_right or kz_taken_enable
+                            label.set_style(_hiLab, label.style_label_down)
                 else if (use_cutoff ? t_co : false)
                     kz._hi_valid.set(i, false)
                 if ext_past ? true : (kz._lo_valid.get(i) == true)
@@ -457,8 +473,16 @@ adjust_out_kz(kz kz, bool t) =>
                     if use_alerts and i == 0
                         alert("Broke "+kz._title+" Low", alert.freq_once_per_bar)
                     kz._lo_valid.set(i, false)
-                    if eff_show_labels and label_right
-                        label.set_style(kz._lo_label.get(0), label.style_label_up)
+                    if eff_show_labels and kz._lo_label.size() > i
+                        _loLab = kz._lo_label.get(i)
+                        if kz_taken_enable
+                            _loBase = kz_base_label_text(label.get_text(_loLab))
+                            label.set_text(_loLab, str.format("{0} {1}", _loBase, kz_taken_suffix))
+                            label.set_textcolor(_loLab, kz_taken_text_col)
+                            label.set_color(_loLab, kz_taken_bg_col)
+                            label.set_size(_loLab, kz_taken_size)
+                        if label_right or kz_taken_enable
+                            label.set_style(_loLab, label.style_label_up)
                 else if (use_cutoff ? t_co : false)
                     kz._lo_valid.set(i, false)
                 if eff_show_midpoints and not t
@@ -618,7 +642,7 @@ enableSweepEngine    = input.bool(true,  "Enable Sweep Engine",         group=gr
 showSweepLabels      = input.bool(true,  "Show Sweep Labels",            group=grpSweep)
 usePDLevels          = input.bool(true,  "Use PDH/PDL",                  group=grpSweep)
 useAsiaLondon        = input.bool(true,  "Use Asia/London",              group=grpSweep)
-sweepMaxBarsToIFVG   = input.int(80,     "Max Bars Sweep → IFVG",       minval=1, maxval=500, group=grpSweep, tooltip="IFVG is only valid if it forms within this many bars of the sweep.")
+sweepMaxBarsToIFVG   = input.int(80,     "Max Bars Sweep ? IFVG",       minval=1, maxval=500, group=grpSweep, tooltip="IFVG is only valid if it forms within this many bars of the sweep.")
 sweepFvgLookbackBars = input.int(20,     "FVG Lookback Before Sweep",   minval=0, maxval=100, group=grpSweep, tooltip="How many bars before the sweep bar to look back for a qualifying FVG.")
 
 // --- helper: read y1 from index-0 of a pivot line array
@@ -631,7 +655,7 @@ var float asiaFinalLow    = na
 var float londonFinalHigh = na
 var float londonFinalLow  = na
 
-// freeze bar trackers — sweep blocked on the same bar as the freeze
+// freeze bar trackers � sweep blocked on the same bar as the freeze
 var int asiaFrozenBar   = na
 var int londonFrozenBar = na
 
@@ -745,7 +769,7 @@ if sweepLow
     sweepHighActive := false
     sweepBarIndex   := bar_index
 
-// ===== 4) Fair Value Gaps — UI/behavior per client's private spec =====
+// ===== 4) Fair Value Gaps � UI/behavior per client's private spec =====
 grpFVG = "FVGs x PM"
 
 fvgOffsetBars   = input.int(10,  "FVG Offset",  minval=1, group=grpFVG, tooltip="Horizontal length of each FVG box to the right (bars).")
@@ -763,13 +787,13 @@ fvgLblBg        = input.color(color.new(#363a45, 100), " ", group=grpFVG, toolti
 mitType         = input.string("Close", "Mitigation Type", options=["Close","Wick"], group=grpFVG)
 statusInputs    = input.bool(true, "Inputs in status line", group=grpFVG, tooltip="Echo key FVG settings to the status line for quick reference.")
 
-// --- IFVG inputs  [CHANGE C — new group added]
+// --- IFVG inputs  [CHANGE C � new group added]
 grpIFVG        = "IFVG"
 ifvg_enable    = input.bool(true,   "Enable IFVG",         group=grpIFVG, tooltip="When ON: a FVG that is fully closed through becomes an Inverse FVG instead of being deleted.")
 ifvgColBull    = input.color(color.new(#1a6b3c, 70), "Bullish IFVG Color", group=grpIFVG, tooltip="Color for IFVGs that expect a bullish reaction (born from a bearish FVG).")
 ifvgColBear    = input.color(color.new(#6b1a1a, 70), "Bearish IFVG Color", group=grpIFVG, tooltip="Color for IFVGs that expect a bearish reaction (born from a bullish FVG).")
 ifvgMaxAge     = input.int(200, "Max Age (bars)", minval=1, maxval=500, group=grpIFVG, tooltip="IFVG zones older than this many bars are removed automatically.")
-ifvgShowLabels = input.bool(true,   "Show IFVG Labels",    group=grpIFVG, tooltip="Show IFVG↑ / IFVG↓ text inside the IFVG box.")
+ifvgShowLabels = input.bool(true,   "Show IFVG Labels",    group=grpIFVG, tooltip="Show IFVG? / IFVG? text inside the IFVG box.")
 ifvgOffsetBars = input.int(10,      "IFVG Offset",         minval=1, maxval=500, group=grpIFVG, tooltip="How many bars the IFVG box extends to the right after inversion.")
 
 // --- Quick Panel wiring for FVGs
@@ -786,7 +810,7 @@ toSize(sz) => sz=="tiny"?size.tiny:sz=="small"?size.small:sz=="large"?size.large
 f_roundHalf(v) =>
     math.round(v * 2.0) / 2.0
 
-// [CHANGE A — type FVG extended with 3 IFVG fields]
+// [CHANGE A � type FVG extended with 3 IFVG fields]
 type FVG
     box   b
     label l
@@ -796,15 +820,15 @@ type FVG
     int   x0
     int   x1
     line  ce            // optional CE/midline
-    bool  inverted      = false   // true once the FVG is fully closed through → becomes IFVG
+    bool  inverted      = false   // true once the FVG is fully closed through ? becomes IFVG
     int   invertBar     = na      // bar_index when inversion was confirmed
     bool  ifvgConfirmed = false   // reserved for FASE 2 return-to-zone signal
 
-// [CHANGE B — parallel array for IFVG objects + signal state vars]
+// [CHANGE B � parallel array for IFVG objects + signal state vars]
 var FVG[] fvgs  = array.new<FVG>()
 var FVG[] ifvgs = array.new<FVG>()
 
-// IFVG signal state — reset each bar, set on inversion bar, consumed by future signal module
+// IFVG signal state � reset each bar, set on inversion bar, consumed by future signal module
 var bool   bullIfvgConfirmed   = false
 var bool   bearIfvgConfirmed   = false
 var float  activeIfvgTop       = na
@@ -820,7 +844,7 @@ gapPtsDown = low[3]  - high[1]   // positive
 
 // Convert a raw price gap (v) to the selected units.
 // - Ticks  = v / syminfo.mintick
-// - Points = raw price distance (no extra scaling) — this fixes MNQ behavior
+// - Points = raw price distance (no extra scaling) � this fixes MNQ behavior
 f_toUnits(v) =>
     sizeUnits == "Ticks" ? (v / syminfo.mintick) : v
 
@@ -847,7 +871,7 @@ f_fmt(v) =>
             str.tostring(_pts_raw, ".1")
 
 // Create a new FVG row
-// [CHANGE D — use named parameters so new fields use their defaults]
+// [CHANGE D � use named parameters so new fields use their defaults]
 f_addFVG(bool isUp, float top, float bot, int x0, int x1, float gap) =>
     col = isUp ? fvgColUp : fvgColDn
     b = box.new(x0, top, x1, bot, xloc=xloc.bar_index, bgcolor=col, border_color=na)
@@ -871,7 +895,7 @@ f_prune() =>
         if not na(f.l)
             label.delete(f.l)
 
-// [CHANGE E — new prune function for IFVG array]
+// [CHANGE E � new prune function for IFVG array]
 // prune old IFVGs (keep max 100)
 f_pruneIFVG() =>
     while array.size(ifvgs) > 100
@@ -883,7 +907,7 @@ f_pruneIFVG() =>
         if not na(_f.ce)
             line.delete(_f.ce)
 
-// [CHANGE F — cleanup blocks extended to cover ifvgs]
+// [CHANGE F � cleanup blocks extended to cover ifvgs]
 // If master FVG toggle is OFF, remove all existing FVG drawings
 if not eff_fvg and array.size(fvgs) > 0
     for i = array.size(fvgs)-1 to 0
@@ -944,7 +968,7 @@ if eff_fvg_dn and isDownGap
         dnBot = math.min(top, bot)
         f_addFVG(false, upTop, dnBot, x0, x1, gap)
 
-// [CHANGE G — reset IFVG signal state each bar before the maintenance loop]
+// [CHANGE G � reset IFVG signal state each bar before the maintenance loop]
 bullIfvgConfirmed   := false
 bearIfvgConfirmed   := false
 activeIfvgTop       := na
@@ -993,22 +1017,22 @@ if sz > 0
             // if box became invalid, skip label/line moves
             na
 
-        // [CHANGE H — replace mitigation block with IFVG inversion logic]
+        // [CHANGE H � replace mitigation block with IFVG inversion logic]
         // IFVG path: inversion requires a full close through the zone (body confirmation)
         // Standard path: falls back to existing mitType logic when IFVG is disabled
         if eff_ifvg
-            // IFVG requires sweep context — no standalone inversions allowed
+            // IFVG requires sweep context � no standalone inversions allowed
             _sweepWindowValid = not na(sweepBarIndex) and (bar_index - sweepBarIndex <= sweepMaxBarsToIFVG)
             _fvgLinkedToSweep = not na(sweepBarIndex) and f.x0 >= (sweepBarIndex - sweepFvgLookbackBars)
-            // Bullish FVG → Bearish IFVG: sweep high must be active + body closes below f.bot
-            // Bearish FVG → Bullish IFVG: sweep low must be active + body closes above f.top
+            // Bullish FVG ? Bearish IFVG: sweep high must be active + body closes below f.bot
+            // Bearish FVG ? Bullish IFVG: sweep low must be active + body closes above f.top
             _invertBear = sweepHighActive and _sweepWindowValid and _fvgLinkedToSweep and f.isUp and close < f.bot and barstate.isconfirmed
             _invertBull = sweepLowActive  and _sweepWindowValid and _fvgLinkedToSweep and not f.isUp and close > f.top and barstate.isconfirmed
             if _invertBear or _invertBull
                 f.inverted  := true
                 f.invertBar := bar_index
                 _ifvgCol = f.isUp ? ifvgColBear : ifvgColBull
-                _ifvgTxt = ifvgShowLabels ? (f.isUp ? "IFVG↓" : "IFVG↑") : ""
+                _ifvgTxt = ifvgShowLabels ? (f.isUp ? "IFVG?" : "IFVG?") : ""
                 box.set_bgcolor(f.b, _ifvgCol)
                 box.set_border_color(f.b, color.new(_ifvgCol, 0))
                 label.set_text(f.l, _ifvgTxt)
@@ -1022,13 +1046,13 @@ if sz > 0
                     activeIfvgTop       := f.top
                     activeIfvgBot       := f.bot
                     activeIfvgDirection := "BEAR"
-                    sweepHighActive     := false  // consume sweep context — one IFVG per sweep
+                    sweepHighActive     := false  // consume sweep context � one IFVG per sweep
                 if _invertBull
                     bullIfvgConfirmed   := true
                     activeIfvgTop       := f.top
                     activeIfvgBot       := f.bot
                     activeIfvgDirection := "BULL"
-                    sweepLowActive      := false  // consume sweep context — one IFVG per sweep
+                    sweepLowActive      := false  // consume sweep context � one IFVG per sweep
                 array.unshift(ifvgs, f)
                 array.remove(fvgs, i)
         else
@@ -1045,7 +1069,7 @@ if sz > 0
 
 f_prune()
 
-// ===== 4.1) IFVG Engine — maintenance loop =====
+// ===== 4.1) IFVG Engine � maintenance loop =====
 // Extends IFVG boxes and prunes by age and mitigation.
 if eff_ifvg and array.size(ifvgs) > 0
     for i = array.size(ifvgs) - 1 to 0
@@ -1060,9 +1084,9 @@ if eff_ifvg and array.size(ifvgs) > 0
             continue
         // Mitigation: remove IFVG when price moves through it in the hostile direction
         _ifvgMitigated = false
-        if _f.isUp  // was bullish FVG → now bearish IFVG → hostile move is UP through top
+        if _f.isUp  // was bullish FVG ? now bearish IFVG ? hostile move is UP through top
             _ifvgMitigated := mitType == "Wick" ? high >= _f.top : close > _f.top
-        else        // was bearish FVG → now bullish IFVG → hostile move is DOWN through bot
+        else        // was bearish FVG ? now bullish IFVG ? hostile move is DOWN through bot
             _ifvgMitigated := mitType == "Wick" ? low <= _f.bot : close < _f.bot
         if _ifvgMitigated
             if not na(_f.b)
@@ -1107,12 +1131,12 @@ if (sizeUnits != _fvg_lastUnits) or (fvgRound != _fvg_lastRound)
     _fvg_lastRound := fvgRound
 
 // =========================
-// 5) CHECKLIST (20 rows) — shown via Quick Panel toggle
+// 5) CHECKLIST (20 rows) � shown via Quick Panel toggle
 // =========================
 if qp_checklist
     // Header & content groups
-    var string GP1 = 'Checklist — Header'
-    var string GP2 = 'Checklist — Rows'
+    var string GP1 = 'Checklist � Header'
+    var string GP2 = 'Checklist � Rows'
 
     // Header inputs
     cl_pos_str   = input.string('Top Right', 'Position', options=[         'Top Left','Top Center','Top Right','Middle Left','Middle Center','Middle Right','Bottom Left','Bottom Center','Bottom Right'    ], group=GP1)
@@ -1179,14 +1203,14 @@ if qp_checklist
         for ii = 1 to cl_rows
             _on = ii==1?cl1:ii==2?cl2:ii==3?cl3:ii==4?cl4:ii==5?cl5:ii==6?cl6:ii==7?cl7:ii==8?cl8:ii==9?cl9:ii==10?cl10:ii==11?cl11:ii==12?cl12:ii==13?cl13:ii==14?cl14:ii==15?cl15:ii==16?cl16:ii==17?cl17:ii==18?cl18:ii==19?cl19:cl20
             _tx = ii==1?tx1:ii==2?tx2:ii==3?tx3:ii==4?tx4:ii==5?tx5:ii==6?tx6:ii==7?tx7:ii==8?tx8:ii==9?tx9:ii==10?tx10:ii==11?tx11:ii==12?tx12:ii==13?tx13:ii==14?tx14:ii==15?tx15:ii==16?tx16:ii==17?tx17:ii==18?tx18:ii==19?tx19:tx20
-            table.cell(clTable, 0, ii, _on ? '✔' : '✘', text_size=cl_size, text_color=_on?color.lime:#FF4500, bgcolor=cl_bg_col)
+            table.cell(clTable, 0, ii, _on ? '?' : '?', text_size=cl_size, text_color=_on?color.lime:#FF4500, bgcolor=cl_bg_col)
             table.cell(clTable, 1, ii, _tx, text_size=cl_size, text_color=cl_txt_col, bgcolor=cl_bg_col)
         if cl_score
             table.cell(clTable, 0, cl_rows+1, 'Score', text_size=cl_size, text_color=#FFD700, bgcolor=cl_bg_col)
             table.cell(clTable, 1, cl_rows+1, str.tostring(_score)+'%', text_size=cl_size, text_color=_score_col, bgcolor=cl_bg_col)
 
 // =========================
-// 6) TIMER (bottom-center countdown) — shown via Quick Panel toggle
+// 6) TIMER (bottom-center countdown) � shown via Quick Panel toggle
 // =========================
 if qp_timer
     grpTM = 'Timer'
